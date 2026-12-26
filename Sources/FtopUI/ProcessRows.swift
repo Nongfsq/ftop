@@ -7,11 +7,11 @@ enum AppIcons {
     private static var images: [String: CGImage?] = [:]
 
     /// The icon of the app at `path`, without the transparent margin app icons carry,
-    /// or nil when there is no app there.
+    /// or nil when there is no app there or it runs in a simulator.
     static func image(for path: String) -> CGImage? {
         if let known = images[path] { return known }
         var image: CGImage?
-        if FileManager.default.fileExists(atPath: path) {
+        if FileManager.default.fileExists(atPath: path), !isInSimulator(path) {
             let icon = NSWorkspace.shared.icon(forFile: path)
             var proposed = CGRect(x: 0, y: 0, width: 96, height: 96)
             image = icon.cgImage(forProposedRect: &proposed, context: nil, hints: nil).flatMap(GlyphArt.trimmed)
@@ -22,6 +22,17 @@ enum AppIcons {
         }
         images[path] = image
         return image
+    }
+
+    /// Whether the app at `path` belongs to a simulator. Asking for an app's icon registers
+    /// the app with the Mac's LaunchServices, and every registration wakes the services that
+    /// follow installed apps; a starting simulator brings dozens of apps that are not the Mac's.
+    /// The path tells for a runtime's own apps, some of which do not name their platform; an app
+    /// installed in a simulated device names it in the property list at the top of its bundle.
+    private static func isInSimulator(_ path: String) -> Bool {
+        if path.contains(".simruntime/") { return true }
+        let info = NSDictionary(contentsOfFile: path + "/Info.plist")
+        return (info?["DTPlatformName"] as? String)?.hasSuffix("simulator") == true
     }
 
     private struct Fit: Hashable {
