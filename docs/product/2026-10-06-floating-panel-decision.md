@@ -730,6 +730,21 @@ menu bar readings" above.
   copy or windows); the system's `arrow.left.arrow.right` (thinner than the drawn
   glyphs beside it); a small capsule like the panel's (reads as a switch).
 
+## The menu bar item can be only an icon (2026-12-29, approved and built)
+
+Asked for in issue 41; the owner approved building it. It replaces "cannot remove the
+last one" and "one to three readings" in "Resize cursors and up to three menu bar
+readings".
+
+- `menuBarShows` can be empty. The item is then ftop's owl in one color, following the
+  menu bar, with no number. Click and right-click do what they do on a reading.
+- The "Menu bar shows" menu starts with "Icon only", which clears the readings;
+  unchecking the last reading does the same. The row reads "Icon only".
+- With only the icon and the panel hidden, ftop takes no readings at all.
+- The mark is the app icon's owl drawn for one color: head and shoulders, with the facial
+  disc cut out and the closed eyes and the beak in it. The owner saw the drawing and asked for
+  the release on 2026-12-29.
+
 ## Rejected by the owner (do not reintroduce)
 
 - A processor figure larger than the figures beside it (2026-10-08): the core columns

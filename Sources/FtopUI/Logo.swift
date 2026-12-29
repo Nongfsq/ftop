@@ -1,10 +1,72 @@
 import AppKit
 
 /// The ftop mark: a snowy owl with its eyes closed under a night sky. Used for the
-/// app icon. The drawing is the approved design `A2` on the design canvas
+/// app icon and, in one color, for a menu bar item without readings. The drawing is the approved design `A2` on the design canvas
 /// (`design/canvas/Logo.dc.html`), in the same 100-unit square.
 @MainActor
 public enum Logo {
+    /// The part of the 100-unit square the one-color mark fills.
+    private static let markBounds = CGRect(x: 21, y: 28, width: 58, height: 56)
+
+    static func markSize(height: CGFloat) -> CGSize {
+        CGSize(width: height * markBounds.width / markBounds.height, height: height)
+    }
+
+    /// The owl in one color, for the menu bar: head and shoulders, with the facial disc
+    /// cut out and the closed eyes and the beak in it, larger than in the app icon.
+    /// `context` has its origin at the top left.
+    static func drawMark(in box: CGRect, color: CGColor, context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        context.translateBy(x: box.minX, y: box.minY)
+        context.scaleBy(x: box.width / markBounds.width, y: box.height / markBounds.height)
+        context.translateBy(x: -markBounds.minX, y: -markBounds.minY)
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        defer { context.endTransparencyLayer() }
+
+        let body = CGMutablePath()
+        body.move(to: CGPoint(x: 50, y: 28))
+        body.addCurve(to: CGPoint(x: 76, y: 55), control1: CGPoint(x: 67, y: 28), control2: CGPoint(x: 76, y: 40))
+        body.addCurve(to: CGPoint(x: 79, y: 84), control1: CGPoint(x: 76, y: 66), control2: CGPoint(x: 78, y: 75))
+        body.addLine(to: CGPoint(x: 21, y: 84))
+        body.addCurve(to: CGPoint(x: 24, y: 55), control1: CGPoint(x: 22, y: 75), control2: CGPoint(x: 24, y: 66))
+        body.addCurve(to: CGPoint(x: 50, y: 28), control1: CGPoint(x: 24, y: 40), control2: CGPoint(x: 33, y: 28))
+        body.closeSubpath()
+        context.addPath(body)
+        context.setFillColor(color)
+        context.fillPath()
+
+        // The facial disc is cut out, and the closed eyes and the beak stand in it: the
+        // disc is what says owl at this size.
+        let disc = CGMutablePath()
+        disc.move(to: CGPoint(x: 50, y: 43))
+        disc.addCurve(to: CGPoint(x: 27, y: 43), control1: CGPoint(x: 45, y: 35), control2: CGPoint(x: 33, y: 34))
+        disc.addCurve(to: CGPoint(x: 37, y: 67), control1: CGPoint(x: 22, y: 52), control2: CGPoint(x: 26, y: 65))
+        disc.addCurve(to: CGPoint(x: 50, y: 63), control1: CGPoint(x: 43, y: 68), control2: CGPoint(x: 47, y: 66))
+        disc.addCurve(to: CGPoint(x: 63, y: 67), control1: CGPoint(x: 53, y: 66), control2: CGPoint(x: 57, y: 68))
+        disc.addCurve(to: CGPoint(x: 73, y: 43), control1: CGPoint(x: 74, y: 65), control2: CGPoint(x: 78, y: 52))
+        disc.addCurve(to: CGPoint(x: 50, y: 43), control1: CGPoint(x: 67, y: 34), control2: CGPoint(x: 55, y: 35))
+        disc.closeSubpath()
+        context.setBlendMode(.clear)
+        context.addPath(disc)
+        context.fillPath()
+
+        context.setBlendMode(.normal)
+        context.setStrokeColor(color)
+        context.setLineWidth(5)
+        context.setLineCap(.round)
+        for x in [32, 55] as [CGFloat] {
+            context.move(to: CGPoint(x: x, y: 49))
+            context.addQuadCurve(to: CGPoint(x: x + 13, y: 49), control: CGPoint(x: x + 6.5, y: 58))
+        }
+        context.strokePath()
+        context.move(to: CGPoint(x: 45.5, y: 56))
+        context.addLine(to: CGPoint(x: 54.5, y: 56))
+        context.addLine(to: CGPoint(x: 50, y: 65))
+        context.closePath()
+        context.fillPath()
+    }
+
     /// The app icon at `pixels` square.
     public static func appIcon(pixels: Int) -> CGImage? {
         let side = CGFloat(pixels)

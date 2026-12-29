@@ -401,6 +401,8 @@ private let demoFrameCount = ProcessInfo.processInfo.environment["FTOP_DEMO_FRAM
         for group in [pairs, trio, mixed, memory] {
             items.append(group.map { MenuBarPicture.Entry($0.0, figure: $0.1, room: MenuBarPicture.figureWidth($0.1)) })
         }
+        // No reading: the mark alone.
+        items.append([])
         let gap: CGFloat = 16
         let width = items.reduce(gap) { $0 + MenuBarPicture.width(of: $1) + gap }
         let context = try #require(

@@ -456,7 +456,7 @@ final class ControlFace: NSView {
     private func value(_ item: Item) -> String {
         switch item {
         // Several readings are their glyphs (`placeGlyphs`); three names do not fit in English.
-        case .shows: config.menuBarShows.count > 1 ? "›" : ControlPanel.name(of: config.menuBarShows[0]) + "  ›"
+        case .shows: showsValue.isEmpty ? "›" : showsValue + "  ›"
         case .interval: Self.seconds(config.interval) + "  ›"
         case .rows: "\(config.maxProcesses)  ›"
         case .language: Self.name(of: config.language) + "  ›"
@@ -468,6 +468,14 @@ final class ControlFace: NSView {
         default: ""
         }
     }
+
+    /// One reading by its name; several are their glyphs (`placeGlyphs`), so no words.
+    private var showsValue: String {
+        if config.menuBarShows.count > 1 { return "" }
+        return config.menuBarShows.first.map(ControlPanel.name(of:)) ?? Self.iconOnly
+    }
+
+    private static var iconOnly: String { Strings.pick("Icon only", "仅图标") }
 
     /// What the system says, not what was last asked for. Only an app in Applications
     /// can be registered, so elsewhere the row says where to put it.
@@ -891,17 +899,20 @@ final class ControlFace: NSView {
         }
         switch item {
         case .shows:
-            // Each pick adds or removes one reading. The last one cannot be removed, and
-            // with three chosen the others wait until one is removed.
+            // Each pick adds or removes one reading; with none left the item is the icon
+            // alone, which has its own entry. With three chosen the others wait until one
+            // is removed.
             menu.autoenablesItems = false
             let note = NSMenuItem(title: Strings.pick("Up to \(Config.menuBarMost)", "最多 \(Config.menuBarMost) 项"), action: nil, keyEquivalent: "")
             note.isEnabled = false
             menu.addItem(note)
             let chosen = config.menuBarShows
+            add(Self.iconOnly, checked: chosen.isEmpty) { $0.clearMenuBarShows() }
+            menu.addItem(.separator())
             for option in MenuBarMetric.allCases {
                 let on = chosen.contains(option)
                 add(ControlPanel.name(of: option), checked: on) { $0.setMenuBarShows(option, !on) }
-                menu.items.last?.isEnabled = on ? chosen.count > 1 : chosen.count < Config.menuBarMost
+                menu.items.last?.isEnabled = on || chosen.count < Config.menuBarMost
             }
         case .interval:
             for option in Self.intervals {

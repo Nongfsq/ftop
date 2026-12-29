@@ -111,20 +111,25 @@ public struct Config: Sendable, Codable, Equatable {
         if modules.isEmpty { modules = [.cpu] }
         hidden = ModuleID.added.filter(hidden.contains)
         menuBarShows = Array(MenuBarMetric.allCases.filter(menuBarShows.contains).prefix(Self.menuBarMost))
-        if menuBarShows.isEmpty { menuBarShows = [.cpu] }
     }
 
     /// Most readings the menu bar shows at once.
     public static let menuBarMost = 3
 
     /// Adds or removes one menu bar reading and returns the `key: value` line of the
-    /// settings file that changed. The last reading stays, and a fourth is not added.
+    /// settings file that changed. With none left the item is the icon alone; a fourth is not added.
     public mutating func setMenuBarShows(_ metric: MenuBarMetric, _ on: Bool) -> (key: String, value: String) {
         var kept = Set(menuBarShows)
         if on, kept.count < Self.menuBarMost { kept.insert(metric) }
-        if !on, kept.count > 1 { kept.remove(metric) }
+        if !on { kept.remove(metric) }
         menuBarShows = MenuBarMetric.allCases.filter(kept.contains)
         return ("menuBarShows", "[" + menuBarShows.map { "\"\($0.rawValue)\"" }.joined(separator: ", ") + "]")
+    }
+
+    /// Leaves the menu bar item with no reading, the icon alone.
+    public mutating func clearMenuBarShows() -> (key: String, value: String) {
+        menuBarShows = []
+        return ("menuBarShows", "[]")
     }
 
     /// Everything the panel shows: the stacked modules in the user's order, then the added readings.
@@ -199,8 +204,9 @@ public struct Config: Sendable, Codable, Equatable {
           // Show readings in the menu bar; click them to show or hide the panel.
           menuBar: true,
 
-          // Which readings, one to three: "cpu", "memory", "swap", "gpu", "download",
-          // "upload", "power". They do not have to be ones the panel shows.
+          // Which readings, up to three: "cpu", "memory", "swap", "gpu", "download",
+          // "upload", "power". They do not have to be ones the panel shows. [] leaves
+          // the icon alone.
           menuBarShows: ["cpu"],
 
           // Near the panel's edges and corners the pointer turns into the resize cursor,

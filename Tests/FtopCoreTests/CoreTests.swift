@@ -109,7 +109,7 @@ import Testing
         // A list keeps the fixed order, at most three, never empty.
         #expect(try Config.decode(Data(#"{ menuBarShows: ["memory", "cpu", "memory"] }"#.utf8)).menuBarShows == [.cpu, .memory])
         #expect(try Config.decode(Data(#"{ menuBarShows: ["power", "upload", "gpu", "cpu"] }"#.utf8)).menuBarShows == [.cpu, .gpu, .upload])
-        #expect(try Config.decode(Data(#"{ menuBarShows: [] }"#.utf8)).menuBarShows == [.cpu])
+        #expect(try Config.decode(Data(#"{ menuBarShows: [] }"#.utf8)).menuBarShows == [])
         // Swap sits after memory, which it is read with.
         #expect(try Config.decode(Data(#"{ menuBarShows: ["gpu", "swap", "memory"] }"#.utf8)).menuBarShows == [.memory, .swap, .gpu])
         #expect(MenuBarMetric.swap.module == .memory)
@@ -135,13 +135,16 @@ import Testing
         #expect(config.setMenuBarShows(.gpu, true) == ("menuBarShows", #"["cpu", "gpu"]"#))
         _ = config.setMenuBarShows(.memory, true)
         #expect(config.menuBarShows == [.cpu, .memory, .gpu])
-        // A fourth is not added, and the last one stays.
+        // A fourth is not added.
         _ = config.setMenuBarShows(.power, true)
         #expect(config.menuBarShows == [.cpu, .memory, .gpu])
         _ = config.setMenuBarShows(.cpu, false)
         _ = config.setMenuBarShows(.memory, false)
         _ = config.setMenuBarShows(.gpu, false)
-        #expect(config.menuBarShows == [.gpu])
+        #expect(config.menuBarShows == [])
+        _ = config.setMenuBarShows(.cpu, true)
+        #expect(config.clearMenuBarShows() == ("menuBarShows", "[]"))
+        #expect(config.menuBarShows == [])
     }
 
     @Test func resizeEdgesSetting() throws {

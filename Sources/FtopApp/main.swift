@@ -414,7 +414,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Reads everything while the panel can be seen, only the menu bar's reading while
     /// just that shows, and nothing otherwise.
     private func updateSampling(restart: Bool = false) {
-        let wanted: SamplingMode = panelShowing ? .full : (statusItem != nil ? .menuBarOnly : .off)
+        // An item that is only the icon has nothing to read for.
+        let readsForMenuBar = statusItem != nil && !model.config.menuBarShows.isEmpty
+        let wanted: SamplingMode = panelShowing ? .full : (readsForMenuBar ? .menuBarOnly : .off)
         guard wanted != samplingMode || restart else { return }
         samplingMode = wanted
         log.info(
@@ -470,7 +472,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if statusItem?.isVisible == false { statusItem?.isVisible = true }
         // A glyph says what each number measures. Other readings have other widths and no figures yet.
         let metrics = model.config.menuBarShows
-        guard metrics != statusReadings.map(\.metric) else { return }
+        guard metrics != statusReadings.map(\.metric) || statusItem?.button?.image == nil else { return }
         let now = ProcessInfo.processInfo.systemUptime
         statusReadings = metrics.map { StatusReading(metric: $0) }
         for index in statusReadings.indices { _ = statusReadings[index].take(nil, isReading: false, now: now) }
@@ -487,13 +489,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func drawStatusItem() {
-        guard !statusReadings.isEmpty, let button = statusItem?.button else { return }
+        guard let button = statusItem?.button else { return }
         let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         let entries = statusReadings.map { MenuBarPicture.Entry($0.metric, figure: $0.figure, room: $0.room) }
         statusItem?.length = MenuBarPicture.width(of: entries)
         button.image = MenuBarPicture.image(entries, height: NSStatusBar.system.thickness, scale: scale)
-        button.setAccessibilityLabel(
-            statusReadings.map { ControlPanel.name(of: $0.metric) + " " + ($0.figure.map { $0.number + $0.shortUnit } ?? "–") }.joined(separator: ", "))
+        let spoken = statusReadings.map { ControlPanel.name(of: $0.metric) + " " + ($0.figure.map { $0.number + $0.shortUnit } ?? "–") }
+        button.setAccessibilityLabel(spoken.isEmpty ? "ftop" : spoken.joined(separator: ", "))
     }
 
     @objc private func statusItemClicked() {
