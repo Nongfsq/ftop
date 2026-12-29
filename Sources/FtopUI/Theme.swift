@@ -123,6 +123,8 @@ public struct PanelStyle: Equatable, Sendable {
     // The menu bar item: a glyph and its figure, in the system's own typeface so it sits with its neighbors.
     /// The longer side of the glyph. At 12 the drawn glyphs' grid is one point a unit.
     static let menuBarGlyph: CGFloat = 12
+    /// Height of the mark that stands alone when the menu bar shows no reading.
+    static let menuBarMark: CGFloat = 15
     /// From the glyph's ink to the figure.
     static let menuBarGap: CGFloat = 3.5
     static let menuBarPadding: CGFloat = 7

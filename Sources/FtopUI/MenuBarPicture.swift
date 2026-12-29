@@ -1,8 +1,8 @@
 import AppKit
 import FtopCore
 
-/// The menu bar item: each reading's glyph and its figure, one to three of them, drawn as
-/// one picture, so the glyphs, the digits, and the units are placed here and not by the button.
+/// The menu bar item: each reading's glyph and its figure, up to three of them, or ftop's
+/// mark when there is none, drawn as one picture, so the glyphs, the digits, and the units are placed here and not by the button.
 @MainActor
 public enum MenuBarPicture {
     private static let numberFont = NSFont.monospacedDigitSystemFont(ofSize: PanelStyle.menuBarNumberSize, weight: .medium)
@@ -50,6 +50,7 @@ public enum MenuBarPicture {
 
     /// The item's width: each reading's glyph and room, with a gap between readings.
     public static func width(of entries: [Entry]) -> CGFloat {
+        if entries.isEmpty { return ceil(PanelStyle.menuBarPadding * 2 + Logo.markSize(height: PanelStyle.menuBarMark).width) }
         let groups = entries.reduce(0) { $0 + groupWidth($1) }
         return ceil(PanelStyle.menuBarPadding * 2 + groups + PanelStyle.menuBarEntryGap * CGFloat(max(0, entries.count - 1)))
     }
@@ -71,6 +72,11 @@ public enum MenuBarPicture {
     public static func picture(_ entries: [Entry], height: CGFloat, scale: CGFloat, color: CGColor) -> CGImage? {
         let size = CGSize(width: width(of: entries), height: height)
         return drawnImage(size: size, scale: scale) { context in
+            if entries.isEmpty {
+                let mark = Logo.markSize(height: PanelStyle.menuBarMark)
+                let box = CGRect(x: snapped((size.width - mark.width) / 2), y: snapped((height - mark.height) / 2), width: mark.width, height: mark.height)
+                Logo.drawMark(in: box, color: color, context: context)
+            }
             var start = PanelStyle.menuBarPadding
             for entry in entries {
                 draw(entry, from: start, height: height, color: color, context: context)
